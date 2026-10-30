@@ -126,6 +126,35 @@
   unhide-all = ! git ls-files -v | grep '^[a-z]' | cut -c3- | xargs git unhide --
   hiddens = ! git ls-files -v | grep '^[a-z]' | cut -c3-
   edit = !$EDITOR $(git status --porcelain | awk '$1 ~ /^M|A|U/ {print $2}')
+  file-prev = "!f() { \
+    if [ \"$#\" -ne 1 ]; then echo 'Usage: git file-prev <path>' >&2; return 1; fi; \
+    file=$1; \
+    key=$(printf '%s' \"$file\" | git hash-object --stdin); \
+    state=$(git rev-parse --git-path \"file-history-$key\"); \
+    index=0; \
+    if [ -f \"$state\" ]; then index=$(( $(cat \"$state\") + 1 )); fi; \
+    commit=$(git log --follow --format=%H -- \"$file\" | sed -n \"$((index + 1))p\"); \
+    if [ -z \"$commit\" ]; then echo 'No older revision.' >&2; return 1; fi; \
+    echo \"Revision $((index + 1)): $commit\"; \
+    git show \"$commit:$file\" || return; \
+    printf '%s\\n' \"$index\" > \"$state\"; \
+  }; f"
+
+  file-next = "!f() { \
+    if [ \"$#\" -ne 1 ]; then echo 'Usage: git file-next <path>' >&2; return 1; fi; \
+    file=$1; \
+    key=$(printf '%s' \"$file\" | git hash-object --stdin); \
+    state=$(git rev-parse --git-path \"file-history-$key\"); \
+    if [ ! -f \"$state\" ]; then echo 'Start with git file-prev <path>.' >&2; return 1; fi; \
+    index=$(cat \"$state\"); \
+    if [ \"$index\" -eq 0 ]; then echo 'Already at the newest revision.' >&2; return 1; fi; \
+    index=$((index - 1)); \
+    commit=$(git log --follow --format=%H -- \"$file\" | sed -n \"$((index + 1))p\"); \
+    if [ -z \"$commit\" ]; then echo 'Revision no longer exists.' >&2; return 1; fi; \
+    echo \"Revision $((index + 1)): $commit\"; \
+    git show \"$commit:$file\" || return; \
+    printf '%s\\n' \"$index\" > \"$state\"; \
+  }; f"
 
 {{- if .android }}
 [safe]
