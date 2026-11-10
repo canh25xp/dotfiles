@@ -43,3 +43,11 @@ gui:
       - "#f9e2af"
   authorColors:
     "*": "#b4befe"
+
+customCommands:
+  - key: "<c-g>"
+    context: "commits"
+    description: "Review commit in staging area"
+    command: "git switch --detach {{"{{"}}.SelectedCommit.Hash{{"}}"}} && git reset --soft {{"{{"}}.SelectedCommit.Hash{{"}}"}}^"
+    loadingText: "Staging commit changes..."
+    output: log
