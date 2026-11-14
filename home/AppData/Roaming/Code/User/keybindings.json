@@ -20,6 +20,15 @@
     { "key": "j", "command": "editor.action.scrollDownHover", "when": "editorHoverFocused" },
     { "key": "k", "command": "editor.action.scrollUpHover", "when": "editorHoveredFocused" },
     { "key": "l", "command": "editor.action.scrollRightHover", "when": "editorHoverFocused" },
+    // Debug
+    { "key": "c" /* continue */, "command": "workbench.action.debug.continue", "when": "inDebugMode && editorTextFocus && vim.active && vim.mode == 'Normal' && debugState == 'stopped'" },
+    { "key": "n" /* next     */, "command": "workbench.action.debug.stepOver", "when": "inDebugMode && editorTextFocus && vim.active && vim.mode == 'Normal' && debugState == 'stopped'" },
+    { "key": "i" /* in       */, "command": "workbench.action.debug.stepInto", "when": "inDebugMode && editorTextFocus && vim.active && vim.mode == 'Normal' && debugState == 'stopped'" },
+    { "key": "o" /* out      */, "command": "workbench.action.debug.stepOut",  "when": "inDebugMode && editorTextFocus && vim.active && vim.mode == 'Normal' && debugState == 'stopped'" },
+    { "key": "h" /* here     */, "command": "editor.debug.action.runToCursor", "when": "inDebugMode && editorTextFocus && vim.active && vim.mode == 'Normal' && debugState == 'stopped'" },
+    { "key": "p" /* pause    */, "command": "workbench.action.debug.pause",    "when": "inDebugMode && editorTextFocus && vim.active && vim.mode == 'Normal' && debugState == 'running'" },
+    { "key": "r" /* restart  */, "command": "workbench.action.debug.restart",  "when": "inDebugMode && editorTextFocus && vim.active && vim.mode == 'Normal'" },
+    { "key": "q" /* quit     */, "command": "workbench.action.debug.stop",     "when": "inDebugMode && editorTextFocus && vim.active && vim.mode == 'Normal'" },
     // Toolbar
     // {
     //     "key": "space e",
