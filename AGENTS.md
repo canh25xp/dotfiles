@@ -26,6 +26,22 @@ Verification is manual and platform-specific.
 For template or hook changes, check the affected OS branches and smoke-test the application that consumes the generated configuration.
 The image workflow smoke-tests the full image with `chezmoi status --no-tty` on `main`.
 
+### Debugging Templates
+
+Run `chezmoi execute-template` from the repository root to inspect rendered output before applying dotfiles.
+
+```sh
+chezmoi execute-template --file home/dot_config/glow/glow.yml.tmpl
+chezmoi execute-template '{{ .chezmoi.os }}/{{ .chezmoi.arch }}'
+chezmoi execute-template --init < home/.chezmoi.yaml.tmpl
+```
+
+Use `--file` for source files, a quoted expression to inspect template data,
+or stdin to try a snippet without saving it.
+Use `--init` for the chezmoi configuration template,
+and supply `--promptString name=value` or `--promptBool name=true` when testing a template that calls those prompt functions.
+Use `--override-data-file` to try branch-specific data and `--debug` for additional diagnostics.
+
 ## Style and Naming
 
 Preserve chezmoi source conventions such as `dot_` for hidden files,
