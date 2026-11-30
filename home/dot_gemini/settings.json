@@ -10,7 +10,18 @@
     "customWittyPhrases": [
       "You forget a thousand things every day. Make sure this is one of ’em",
       "Connecting to AGI"
-    ]
+    ],
+    "footer": {
+      "showLabels": true,
+      "items": [
+        "workspace",
+        "git-branch",
+        "sandbox",
+        "model-name",
+        "quota",
+        "context-used"
+      ]
+    }
   },
   "security": {
     "auth": {
@@ -27,5 +38,8 @@
         "CONTEXT7_API_KEY": "CONTEXT7_API_KEY"
       }
     }
+  },
+  "model": {
+    "name": "auto"
   }
 }
