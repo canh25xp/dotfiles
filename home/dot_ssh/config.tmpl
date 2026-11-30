@@ -44,13 +44,21 @@ Host wifiteam
   HostName {{ .wifiteamIPv4 }}
   User {{ .knoxID | replace "." "-" }}
 
-Host aasa
-  HostName 107.98.153.72
-  User aasa
+Host Coordinator
+   HostName 107.98.152.211
+   User coconut
 
-Host coconut
-  HostName 107.98.152.211
-  User coconut
+Host AppOps
+   HostName 107.98.153.72
+   User aasa
+
+Host SKMSAgent
+   HostName 107.98.152.160
+   User ese
+
+Host Eris
+   HostName 107.98.152.51
+   User sectool
 
 # ========== Proxy Jump Host ===================================================
 
