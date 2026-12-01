@@ -42,4 +42,5 @@ while ($attempt -lt 3) {
   Write-Host "Decrypt failed ($attempt/3), try again..."
 }
 
-exit 1
+# Skip decrypt
+exit 0
