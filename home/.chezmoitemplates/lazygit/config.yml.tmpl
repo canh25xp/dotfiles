@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://json.schemastore.org/lazygit.json
+
 notARepository: skip
 promptToReturnFromSubprocess: true
 git:
@@ -6,10 +7,10 @@ git:
   autoRefresh: true
   autoFetch: true
   parseEmoji: true
-  pagers:
+  diffRenderers:
     - colorArg: always
 {{- if lookPath "delta" }}
-      pager: delta --dark --paging=never
+      command: delta --dark --paging=never
 {{- end }}
 
 gui:
@@ -41,8 +42,8 @@ gui:
       - "#cdd6f4"
     searchingActiveBorderColor:
       - "#f9e2af"
-  authorColors:
-    "*": "#b4befe"
+    authorColors:
+      "*": "#b4befe"
 
 customCommands:
   - key: "<c-g>"
