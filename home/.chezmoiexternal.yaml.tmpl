@@ -33,19 +33,6 @@ AppData/Local/nvim:
   url: https://github.com/catppuccin/yazi/raw/main/themes/mocha/catppuccin-mocha-blue.toml
   refreshPeriod: 0h
 
-{{ if .linux }}
-.local/share/fonts:
-{{ else if .windows }}
-AppData/Local/Microsoft/Windows/Fonts:
-{{ else if .android }}
-.termux/fonts:
-{{ else }}
-.fonts:
-{{ end }}
-  type: archive
-  url: https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/CascadiaMono.tar.xz
-  refreshPeriod: 0h
-
 {{ if .android }}
 .termux/colors.properties:
   type: file
