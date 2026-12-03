@@ -67,7 +67,7 @@ Appdata/Roaming/alacritty/catppuccin-mocha.toml:
   refreshPeriod: 0h
 {{ end }}
 
-{{ if not .wsl }}
+{{ if .linux }}
 .config/kitty/catppuccin-mocha.conf:
   type: file
   url: https://raw.githubusercontent.com/catppuccin/kitty/refs/heads/main/themes/mocha.conf
