@@ -21,7 +21,7 @@ function Connect-SSH {
         Where-Object { $_ -ne '*' } |
         Select-Object -Unique
 
-    $selection = $sshHosts | fzf --prompt="SSH Host> "
+    $selection = $sshHosts | fzf --layout=reverse --prompt="SSH Host> "
 
     if ($selection) {
         ssh $selection
