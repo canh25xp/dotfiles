@@ -2,7 +2,11 @@ general:
   # Commands to run when the WM has started. This is useful for running a
   # script or launching another application.
   # Example: The below command launches Zebar.
-  startup_commands: ["shell-exec zebar"]
+  startup_commands:
+    - "shell-exec zebar"
+    - "shell-exec wt"
+    - "shell-exec code"
+    - "shell-exec msedge"
 
   # Commands to run just before the WM is shutdown.
   # Example: The below command kills Zebar.
@@ -176,6 +180,19 @@ window_rules:
     match:
       - window_process: { equals: "explorer" }
       - window_process: { equals: "scrcpy" }
+
+  - commands: ["move --workspace 1"]
+    match:
+      - window_process: { equals: "WindowsTerminal" }
+  - commands: ["move --workspace 2"]
+    match:
+      - window_process: { equals: "Code" }
+  - commands: ["move --workspace 3"]
+    match:
+      - window_process: { equals: "KnoxTeams" }
+  - commands: ["move --workspace 4"]
+    match:
+      - window_process: { equals: "msedge" }
 
 binding_modes:
   # When enabled, the focused window can be resized via arrow keys or HJKL.
