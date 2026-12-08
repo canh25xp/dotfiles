@@ -121,17 +121,29 @@ window_behavior:
       shown_on_top: false
 
 workspaces:
-  - name: "alt"
+  - name: "main"
+    display_name: "main"
+    bind_to_monitor: 0
   - name: "1"
+    bind_to_monitor: 1
   - name: "2"
+    bind_to_monitor: 1
   - name: "3"
+    bind_to_monitor: 1
   - name: "4"
+    bind_to_monitor: 1
   - name: "5"
+    bind_to_monitor: 1
   - name: "6"
+    bind_to_monitor: 1
   - name: "7"
+    bind_to_monitor: 1
   - name: "8"
+    bind_to_monitor: 1
   - name: "9"
+    bind_to_monitor: 1
   - name: "0"
+    bind_to_monitor: 2
 
 window_rules:
   - commands: ["ignore"]
@@ -285,7 +297,7 @@ keybindings:
     bindings: ["alt+o"]
 
   # Change focus to a workspace defined in `workspaces` config.
-  - commands: ["focus --workspace alt"]
+  - commands: ["focus --workspace main"]
     bindings: ["alt+oem_tilde"]
   - commands: ["focus --workspace 1"]
     bindings: ["alt+1"]
@@ -330,7 +342,7 @@ keybindings:
     bindings: ["alt+shift+down"]
 
   # Move focused window to a workspace defined in `workspaces` config.
-  - commands: ["move --workspace alt", "focus --workspace alt"]
+  - commands: ["move --workspace main", "focus --workspace main"]
     bindings: ["alt+shift+oem_tilde"]
   - commands: ["move --workspace 1", "focus --workspace 1"]
     bindings: ["alt+shift+1"]
