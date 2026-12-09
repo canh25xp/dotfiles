@@ -1,7 +1,9 @@
 {
   "general": {
     "vimMode": false,
-    "preferredEditor": "neovim"
+    "preferredEditor": "neovim",
+    "enableAutoUpdate": false,
+    "enableAutoUpdateNotification": false
   },
   "ui": {
     "theme": "GitHub",
