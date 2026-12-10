@@ -1,3 +1,4 @@
+{{ $arch := and .linux (eq (index (.chezmoi.osRelease | default dict) "id") "arch") -}}
 {{ if .linux -}}
 #!/usr/bin/env bash
 
@@ -31,7 +32,11 @@ confirm() {
 # Build the package list from template data, optionally including desktop packages
 build_package_list() {
   local -a pkgs=()
-  {{- if .linux }}
+  {{- if $arch }}
+  {{- range .packages.linux.pacman }}
+  pkgs+=("{{ . }}")
+  {{- end }}
+  {{- else if .linux }}
   {{- range .packages.linux.apt }}
   pkgs+=("{{ . }}")
   {{- end }}
@@ -44,7 +49,8 @@ build_package_list() {
   {{- if .linux }}
   # Include desktop packages only when interactive (TTY)
   if is_tty; then
-    {{- range index .packages.linux "apt-desktop" }}
+    {{- $desktop := ternary "pacman-desktop" "apt-desktop" $arch }}
+    {{- range index .packages.linux $desktop }}
     pkgs+=("{{ . }}")
     {{- end }}
   fi
@@ -56,9 +62,21 @@ build_package_list() {
 # Let the user edit the package list in a temp file (TTY only)
 edit_package_list() {
   local tmpfile="$1"
-  if is_tty; then
-    editor "$tmpfile"
+  local candidate
+  local -a editor_command
+  if ! is_tty; then
+    return
   fi
+
+  for candidate in "${VISUAL:-}" "${EDITOR:-}" editor nvim vim nano vi; do
+    read -r -a editor_command <<< "$candidate"
+    if ((${#editor_command[@]} > 0)) && command -v "${editor_command[0]}" >/dev/null 2>&1; then
+      "${editor_command[@]}" "$tmpfile"
+      return
+    fi
+  done
+
+  echo "No editor found. Using the default package list."
 }
 
 # Read package names from file, skipping blank lines and comments
@@ -73,16 +91,22 @@ read_package_list() {
     [[ -z "$line" || "$line" == \#* ]] && continue
     result+=("$line")
   done <"$tmpfile"
-  printf '%s\n' "${result[@]}"
+  if ((${#result[@]} > 0)); then
+    printf '%s\n' "${result[@]}"
+  fi
 }
 
-# Validate packages exist in apt cache, split into available and missing
+# Check repository metadata and split packages into available and missing
 validate_packages() {
   local -a pkgs=("$@")
   available_packages=()
   missing_packages=()
   for pkg in "${pkgs[@]}"; do
+    {{- if $arch }}
+    if pacman -Si -- "$pkg" >/dev/null 2>&1; then
+    {{- else }}
     if apt-cache show "$pkg" >/dev/null 2>&1; then
+    {{- end }}
       available_packages+=("$pkg")
     else
       missing_packages+=("$pkg")
@@ -94,7 +118,11 @@ validate_packages() {
 
 banner "Installing packages"
 
+{{ if $arch -}}
+if ! confirm "Continue with a full system upgrade before installing packages?"; then
+{{ else -}}
 if ! confirm "Continue?"; then
+{{ end -}}
   echo "Canceled"
   exit 0
 fi
@@ -113,7 +141,11 @@ if [[ ${#selected_packages[@]} -eq 0 ]]; then
   exit 1
 fi
 
+{{ if $arch -}}
+sudo pacman -Syu --noconfirm
+{{ else -}}
 {{ if .linux -}} sudo {{ end -}} apt-get update
+{{ end -}}
 
 # Validate packages
 available_packages=()
@@ -145,4 +177,8 @@ if ! confirm "Do you want to proceed with the installation?"; then
   exit 0
 fi
 
+{{ if $arch -}}
+sudo pacman -S --needed --noconfirm -- "${available_packages[@]}"
+{{ else -}}
 {{ if .linux -}} sudo {{ end -}} apt-get install "${available_packages[@]}" -y
+{{ end -}}

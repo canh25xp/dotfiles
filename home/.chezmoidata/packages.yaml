@@ -89,6 +89,92 @@ packages:
       - xclip
       - xorg
       - zathura
+    pacman:
+      - 7zip
+      - android-tools
+      - base-devel
+      - bash-completion
+      - bat
+      - bottom
+      - curl
+      - direnv
+      - duf
+      - entr
+      - eza
+      - fastfetch
+      - fd
+      - ffmpeg
+      - file
+      - fzf
+      - gawk
+      - gdb
+      - gdu
+      - git
+      - git-delta
+      - git-lfs
+      - github-cli
+      - go
+      - hexyl
+      - htop
+      - httpie
+      - imagemagick
+      - iproute2
+      - jq
+      - lazygit
+      - lolcat
+      - luarocks
+      - man-db
+      - neomutt
+      - neovim
+      - nodejs
+      - npm
+      - openbsd-netcat
+      - pass
+      - podman
+      - poppler
+      - procs
+      - python
+      - python-pip
+      - ripgrep
+      - rsync
+      - rustup
+      - sd
+      - sqlite
+      - starship
+      - tealdeer
+      - tmux
+      - trash-cli
+      - tree-sitter-cli
+      - unzip
+      - wget
+      - xsel
+      - zip
+      - zoxide
+    pacman-desktop:
+      - alsa-utils
+      - bluez
+      - brightnessctl
+      - fcitx5
+      - fcitx5-unikey
+      - feh
+      - i3-wm
+      - i3lock
+      - iw
+      - kitty
+      - networkmanager
+      - noto-fonts-cjk
+      - noto-fonts-emoji
+      - nsxiv
+      - pipewire
+      - pipewire-audio
+      - playerctl
+      - rofi
+      - wireplumber
+      - wpa_supplicant
+      - xclip
+      - xorg-server
+      - xorg-xinit
+      - zathura
     npm:
       - cline
       - hfs
