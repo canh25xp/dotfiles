@@ -303,12 +303,15 @@ bar {
         }
 }
 
-# Detect Firefox PiP
-for_window [title="^Picture-in-Picture$"] floating enable, sticky enable, resize set 400 225, move position position 10ppt 10ppt
+assign [class="(?i)^(kitty|xterm|uxterm|gnome-terminal(-server)?|xfce4-terminal|konsole|alacritty|terminator|tilix|urxvt|wezterm|org[.]wezfurlong[.]wezterm|com[.]mitchellh[.]ghostty)$"] workspace 1
+assign [class="(?i)^(code|code - insiders|codium)$"] workspace 2
+assign [class="(?i)^(knoxteams|teams|teams-for-linux)$"] workspace 3
+assign [class="(?i)^microsoft-edge(-beta|-dev)?$"] workspace 4
 
-# Detect Chromium/Chrome PiP
-for_window [title="^Picture in picture$"] floating enable, sticky enable, resize set 400 225, move position position 10ppt 10ppt
-
+for_window [title="(?i)^picture[ -]in[ -]picture$"] floating enable, sticky enable, resize set 400 225, move position position 10ppt 10ppt
+for_window [class="(?i)^scrcpy$"] floating enable
 for_window [class="kitty"] border pixel 1
 
 exec --no-startup-id i3-sensible-terminal
+exec --no-startup-id command -v code >/dev/null && code
+exec --no-startup-id command -v microsoft-edge >/dev/null && microsoft-edge
