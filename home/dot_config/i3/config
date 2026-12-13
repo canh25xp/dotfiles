@@ -153,6 +153,7 @@ bindsym $mod+a focus parent
 
 # Define names for default workspaces for which we configure key bindings later on.
 # We use variables to avoid repeating the names in multiple places.
+set $main "main"
 set $ws1 "1"
 set $ws2 "2"
 set $ws3 "3"
@@ -162,13 +163,13 @@ set $ws6 "6"
 set $ws7 "7"
 set $ws8 "8"
 set $ws9 "9"
-set $ws10 "10"
+set $ws0 "0"
 
 # switch to workspace
 bindsym $mod+n workspace next
 bindsym $mod+p workspace prev
 bindsym $mod+o workspace back_and_forth
-bindsym $mod+grave workspace "main"
+bindsym $mod+grave workspace $main
 bindsym $mod+1 workspace number $ws1
 bindsym $mod+2 workspace number $ws2
 bindsym $mod+3 workspace number $ws3
@@ -178,10 +179,10 @@ bindsym $mod+6 workspace number $ws6
 bindsym $mod+7 workspace number $ws7
 bindsym $mod+8 workspace number $ws8
 bindsym $mod+9 workspace number $ws9
-bindsym $mod+0 workspace number $ws10
+bindsym $mod+0 workspace number $ws0
 
 # Move the focused container and follow it to the destination workspace.
-bindsym $mod+Shift+grave move container to workspace "main"; workspace "main"
+bindsym $mod+Shift+grave move container to workspace $main; workspace $main
 bindsym $mod+Shift+1 move container to workspace number $ws1; workspace number $ws1
 bindsym $mod+Shift+2 move container to workspace number $ws2; workspace number $ws2
 bindsym $mod+Shift+3 move container to workspace number $ws3; workspace number $ws3
@@ -191,7 +192,7 @@ bindsym $mod+Shift+6 move container to workspace number $ws6; workspace number $
 bindsym $mod+Shift+7 move container to workspace number $ws7; workspace number $ws7
 bindsym $mod+Shift+8 move container to workspace number $ws8; workspace number $ws8
 bindsym $mod+Shift+9 move container to workspace number $ws9; workspace number $ws9
-bindsym $mod+Shift+0 move container to workspace number $ws10; workspace number $ws10
+bindsym $mod+Shift+0 move container to workspace number $ws0; workspace number $ws0
 
 # reload the configuration file
 bindsym $mod+Ctrl+r reload
@@ -304,10 +305,10 @@ bar {
         }
 }
 
-assign [class="(?i)^(kitty|xterm|uxterm|gnome-terminal(-server)?|xfce4-terminal|konsole|alacritty|terminator|tilix|urxvt|wezterm|org[.]wezfurlong[.]wezterm|com[.]mitchellh[.]ghostty)$"] workspace 1
-assign [class="(?i)^(code|code - insiders|codium)$"] workspace 2
-assign [class="(?i)^(knoxteams|teams|teams-for-linux)$"] workspace 3
-assign [class="(?i)^microsoft-edge(-beta|-dev)?$"] workspace 4
+assign [class="(?i)^(kitty|xterm|uxterm|gnome-terminal(-server)?|xfce4-terminal|konsole|alacritty|terminator|tilix|urxvt|wezterm|org[.]wezfurlong[.]wezterm|com[.]mitchellh[.]ghostty)$"] workspace $ws1
+assign [class="(?i)^(code|code - insiders|codium)$"] workspace $ws2
+assign [class="(?i)^(knoxteams|teams|teams-for-linux)$"] workspace $ws3
+assign [class="(?i)^microsoft-edge(-beta|-dev)?$"] workspace $ws4
 
 for_window [title="(?i)^picture[ -]in[ -]picture$"] floating enable, sticky enable, resize set 400 225, move position position 10ppt 10ppt
 for_window [class="(?i)^scrcpy$"] floating enable
