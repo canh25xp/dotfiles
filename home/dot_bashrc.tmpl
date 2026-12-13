@@ -107,19 +107,9 @@ if [ -f ~/.bash_completion/alacritty ]; then
   . ~/.bash_completion/alacritty
 fi
 
-# >>> Lazy Conda Init >>>
-if [ -f "$HOME/.miniconda3/etc/profile.d/conda.sh" ]; then
-  __lazy_conda() {
-    unset -f conda
-    . "$HOME/.miniconda3/etc/profile.d/conda.sh"
-  }
-
-  conda() {
-    __lazy_conda
-    conda "$@"
-  }
+if command -v mise &>/dev/null; then
+  eval "$(mise activate bash)"
 fi
-# <<< Lazy Conda Init <<<
 
 # Skip shell decoration when running in VS Code's integrated terminal
 if [ "${TERM_PROGRAM}" != "vscode" ] && command -v starship &>/dev/null; then
@@ -147,23 +137,6 @@ fi
 if command -v direnv &>/dev/null; then
   eval "$(direnv hook bash)"
 fi
-
-# >>> Lazy NVM >>>
-if [ -d "$HOME/.nvm" ]; then
-  export NVM_DIR="$HOME/.nvm"
-
-  __load_nvm() {
-    unset -f nvm node npm npx
-    [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-    [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
-  }
-
-  nvm()  { __load_nvm; nvm "$@"; }
-  node() { __load_nvm; node "$@"; }
-  npm()  { __load_nvm; npm "$@"; }
-  npx()  { __load_nvm; npx "$@"; }
-fi
-# <<< Lazy NVM <<<
 
 if command -v codex &>/dev/null; then
   eval "$(codex completion bash)"
