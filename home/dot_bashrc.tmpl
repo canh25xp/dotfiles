@@ -165,7 +165,10 @@ if [ -d "$HOME/.nvm" ]; then
 fi
 # <<< Lazy NVM <<<
 
-# Initialize Codex command-line completion for Bash
 if command -v codex &>/dev/null; then
   eval "$(codex completion bash)"
+fi
+
+if command -v tailscale &>/dev/null; then
+  eval "$(tailscale completion bash)"
 fi
