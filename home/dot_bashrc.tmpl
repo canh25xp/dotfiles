@@ -116,7 +116,6 @@ if [ "${TERM_PROGRAM}" != "vscode" ] && command -v starship &>/dev/null; then
   eval "$(starship init bash)"
 fi
 
-# zoxide integration
 if command -v zoxide &>/dev/null; then
   eval "$(zoxide init bash --cmd j)"
 fi
