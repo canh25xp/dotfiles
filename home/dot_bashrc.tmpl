@@ -93,34 +93,20 @@ if ! shopt -oq posix && [ -f /usr/share/bash-completion/bash_completion ]; then
   . /usr/share/bash-completion/bash_completion
 fi
 
-if command -v mise &>/dev/null; then
-  eval "$(mise activate bash)"
-fi
+# Evaluate setup scripts at shell scope so their declarations persist.
+_bashrc_init() {
+  if command -v "$1" &>/dev/null; then
+    "$@"
+  fi
+}
 
-if command -v starship &>/dev/null; then
-  eval "$(starship init bash)"
-fi
+eval "$(_bashrc_init mise activate bash)"
+eval "$(_bashrc_init starship init bash)"
+eval "$(_bashrc_init zoxide init bash --cmd j)"
+eval "$(_bashrc_init fzf --bash)"
+eval "$(_bashrc_init atuin init bash --disable-up-arrow)"
+eval "$(_bashrc_init direnv hook bash)"
+eval "$(_bashrc_init codex completion bash)"
+eval "$(_bashrc_init tailscale completion bash)"
 
-if command -v zoxide &>/dev/null; then
-  eval "$(zoxide init bash --cmd j)"
-fi
-
-if command -v fzf &>/dev/null; then
-  eval "$(fzf --bash)"
-fi
-
-if command -v atuin &>/dev/null; then
-  eval "$(atuin init bash --disable-up-arrow)"
-fi
-
-if command -v direnv &>/dev/null; then
-  eval "$(direnv hook bash)"
-fi
-
-if command -v codex &>/dev/null; then
-  eval "$(codex completion bash)"
-fi
-
-if command -v tailscale &>/dev/null; then
-  eval "$(tailscale completion bash)"
-fi
+unset -f _bashrc_init
