@@ -111,8 +111,7 @@ if command -v mise &>/dev/null; then
   eval "$(mise activate bash)"
 fi
 
-# Skip shell decoration when running in VS Code's integrated terminal
-if [ "${TERM_PROGRAM}" != "vscode" ] && command -v starship &>/dev/null; then
+if command -v starship &>/dev/null; then
   eval "$(starship init bash)"
 fi
 
