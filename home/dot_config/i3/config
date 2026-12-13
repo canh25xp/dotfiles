@@ -319,3 +319,6 @@ for_window [class="kitty"] border pixel 1
 exec --no-startup-id i3-sensible-terminal
 exec --no-startup-id command -v code >/dev/null && code
 exec --no-startup-id command -v microsoft-edge >/dev/null && microsoft-edge
+
+# Focus workspace 1 on start up
+exec --no-startup-id i3-msg workspace $ws1
