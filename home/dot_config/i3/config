@@ -308,7 +308,7 @@ bar {
 }
 
 assign [class="(?i)^(kitty|xterm|uxterm|gnome-terminal(-server)?|xfce4-terminal|konsole|alacritty|terminator|tilix|urxvt|wezterm|org[.]wezfurlong[.]wezterm|com[.]mitchellh[.]ghostty)$"] workspace $ws1
-assign [class="(?i)^(code|code - insiders|codium)$"] workspace $ws2
+assign [class="(?i)^(code|com[.]microsoft[.]vscode)$"] workspace $ws2
 assign [class="(?i)^(knoxteams|teams|teams-for-linux)$"] workspace $ws3
 assign [class="(?i)^microsoft-edge(-beta|-dev)?$"] workspace $ws4
 
