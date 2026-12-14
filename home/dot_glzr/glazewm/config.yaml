@@ -53,7 +53,7 @@ gaps:
 
   # Gap between windows and the screen edge.
   outer_gap:
-    top: "40px"
+    top: "28px"
     right: "0px"
     bottom: "0px"
     left: "0px"
