@@ -11,7 +11,8 @@ Focus on:
   Especially the UX (keybindings, commands, aliases, ...), the UI (colorscheme and themes) doesn't have to be.
   A list of [keybindings](./docs/keybindings.md) is define to ensure this.
 - **Minimalism**: Try not to stray too far from the default, especially on the work machine.
-  Prioritize app that can easily be install with the OS's default package manager (`winget` for Windows, `apt` for Ubuntu and `pkg` for Termux)
+  ~~Prioritize app that can easily be install with the OS's default package manager (`winget` for Windows, `apt` for Ubuntu and `pkg` for Termux)~~
+  We'll trying out the cross platform package manager -`mise` as a complement to native OS package manager.
 - **Stability**: Minimize breaking changes between update and between machines.
   Don't assume the machine has the require application or net work connection.
 
