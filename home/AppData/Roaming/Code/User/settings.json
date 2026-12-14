@@ -194,4 +194,5 @@
     "perforce.fileShelveMode": "keep both",
     "code-i.chatResponseLanguage": "English in priority",
     "chat.disableAIFeatures": true,
+    "window.density.layout": "compact",
 }
