@@ -1,4 +1,2 @@
-[tools]
-codex = "latest"
-neovim = "latest"
-node = "latest"
+[settings]
+color_theme = "catppuccin"
