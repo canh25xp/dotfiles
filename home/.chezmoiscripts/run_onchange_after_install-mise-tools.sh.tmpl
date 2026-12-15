@@ -14,14 +14,3 @@ fi
 
 # Load the global tool configuration outside any project directory.
 mise --cd / install
-
-# Retire the Debian compatibility links after the mise tools are installed.
-bat_link="$HOME/.local/bin/bat"
-if [[ -L "$bat_link" && $(readlink -- "$bat_link") == /usr/bin/batcat ]]; then
-  unlink -- "$bat_link"
-fi
-
-fd_link="$HOME/.local/bin/fd"
-if [[ -L "$fd_link" && $(readlink -- "$fd_link") == /usr/bin/fdfind ]]; then
-  unlink -- "$fd_link"
-fi
