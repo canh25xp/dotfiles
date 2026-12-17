@@ -1,21 +1,21 @@
 [[plugin.deps]]
 use = "yazi-rs/plugins:git"
-rev = "b224ddf"
-hash = "270915fa8282a19908449530ff66f7e2"
+rev = "8fcb469"
+hash = "347cc6b190eb0c2fd60513cc7ae37412"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:toggle-pane"
-rev = "b224ddf"
-hash = "4c0260feb50ea2437380690ffc241da7"
+rev = "8fcb469"
+hash = "5b2fbef7d1513ce38ff72623a071a5e"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:mime-ext"
-rev = "b224ddf"
-hash = "8b177921e50732b2c8e9d71aa5956270"
+rev = "8fcb469"
+hash = "606a2b2f306ad947de3fc805ad9ecee3"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:jump-to-char"
-rev = "b224ddf"
+rev = "8fcb469"
 hash = "7a4b4237223aaa94e589d1c01a23542a"
 
 [flavor]
