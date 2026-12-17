@@ -295,7 +295,7 @@ keybindings:
 
   # Ignores windows
   - commands: ["ignore"]
-    bindings: ["alt+shift+i"]
+    bindings: ["ctrl+alt+shift+i"]
 
   # Launch CMD terminal. Alternatively, use `shell-exec wt` or
   # `shell-exec %ProgramFiles%/Git/git-bash.exe` to start Windows
