@@ -277,6 +277,12 @@ keybindings:
   - commands: ["toggle-minimized"]
     bindings: ["alt+shift+n"]
 
+  # Set the focused window's opacity.
+  - commands: ["set-transparency --opacity 95%"]
+    bindings: ["alt+shift+o"]
+  - commands: ["set-transparency --opacity 100%"]
+    bindings: ["alt+shift+i"]
+
   # Close focused window.
   - commands: ["close"]
     bindings: ["alt+shift+q"]
