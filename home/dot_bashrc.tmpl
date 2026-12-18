@@ -108,3 +108,6 @@ eval "$(_bashrc_init atuin init bash --disable-up-arrow)"
 eval "$(_bashrc_init direnv hook bash)"
 
 unset -f _bashrc_init
+
+export NODE_USE_SYSTEM_CA=1
+export UV_SYSTEM_CERTS=1
