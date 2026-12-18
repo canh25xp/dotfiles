@@ -7,7 +7,6 @@ packages:
       - ca-certificates
       - curl
       - entr
-      - ffmpeg
       - file
       - gawk # required for `trans` cli
       - gdb
@@ -15,7 +14,6 @@ packages:
       - git-lfs
       - htop
       - httpie
-      - imagemagick
       - iproute2
       - libsqlite3-dev # required for bookmarks.nvim
       - lolcat
