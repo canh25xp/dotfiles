@@ -25,15 +25,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && update-locale LANG=en_US.UTF-8
 
 # =============================================================================
-# Install `p4`
-# =============================================================================
-ARG P4_VERSION=r26.1
-
-RUN curl -fsSL -o /usr/local/bin/p4 \
-    "https://filehost.perforce.com/perforce/${P4_VERSION}/bin.linux26x86_64/p4" \
-    && chmod +x /usr/local/bin/p4
-
-# =============================================================================
 # Minimal target — stops here (no user, no dotfiles)
 # =============================================================================
 FROM base AS minimal
