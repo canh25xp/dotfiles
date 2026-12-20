@@ -202,21 +202,13 @@ bindsym $mod+Ctrl+Shift+r restart
 
 # exit i3
 mode "[e]xit, [l]ock, [r]eboot, [p]oweroff, [s]leep" {
-
-  bindsym e exec i3-msg exit
-
-  bindsym l exec loginctl lock-session
-
-  bindsym r exec systemctl reboot
-
-  bindsym p exec systemctl poweroff
-
-  bindsym s exec systemctl suspend
-
-  bindsym Escape mode "default"
-
-  bindsym Return mode "default"
-
+        bindsym e exec i3-msg exit
+        bindsym l exec loginctl lock-session
+        bindsym r exec systemctl reboot
+        bindsym p exec systemctl poweroff
+        bindsym s exec systemctl suspend
+        bindsym Escape mode "default"
+        bindsym Return mode "default"
 }
 
 bindsym $mod+Shift+Escape mode "[e]xit, [l]ock, [r]eboot, [p]oweroff, [s]leep"
