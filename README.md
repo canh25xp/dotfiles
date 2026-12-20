@@ -78,7 +78,7 @@ GIT_LFS_SKIP_SMUDGE=1 chezmoi init canh25xp --depth 1
 ### Apply
 
 ```bash
-chemzoi apply
+chezmoi apply
 ```
 
 ## Dockerize
