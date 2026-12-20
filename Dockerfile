@@ -36,23 +36,6 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # =============================================================================
-# Install `yazi`
-# =============================================================================
-ARG YAZI_VERSION=26.1.4
-
-RUN curl -fsSL -o /tmp/yazi.deb \
-    "https://github.com/sxyazi/yazi/releases/download/v${YAZI_VERSION}/yazi-x86_64-unknown-linux-gnu.deb" \
-    && dpkg -i /tmp/yazi.deb \
-    && rm /tmp/yazi.deb
-
-# =============================================================================
-# Install `uv`
-# =============================================================================
-ARG UV_VERSION=0.11.21
-
-RUN curl -LsSf https://astral.sh/uv/${UV_VERSION}/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
-
-# =============================================================================
 # Install `p4`
 # =============================================================================
 ARG P4_VERSION=r26.1
