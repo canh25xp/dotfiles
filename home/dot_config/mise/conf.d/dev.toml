@@ -25,3 +25,11 @@ tree-sitter = "latest"
 uv = "latest"
 yazi = "latest"
 zoxide = "latest"
+
+[tool_alias]
+p4 = "http:p4"
+
+[tools.p4]
+version = "26.1"
+url = "https://filehost.perforce.com/perforce/r{{ version }}/bin.linux26x86_64/p4"
+bin = "p4"
