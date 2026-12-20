@@ -96,15 +96,6 @@ RUN echo "dotfiles: ${DOTFILES_SHA}" \
     && chezmoi apply --no-tty --exclude scripts
 
 # =============================================================================
-# Install npm packages
-# =============================================================================
-RUN npm install -g \
-    @openai/codex@latest \
-    @google/gemini-cli@latest \
-    @anthropic-ai/claude-code@latest \
-    opencode-ai@latest
-
-# =============================================================================
 # Bootstrap tools
 # =============================================================================
 # Best-effort; failures are non-fatal.
