@@ -19,21 +19,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     sudo \
     ca-certificates \
     openssh-server \
-    yq \
     chezmoi \
     && sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen \
     && locale-gen \
     && update-locale LANG=en_US.UTF-8
-
-# =============================================================================
-# Pre-install apt packages for Docker layer caching
-# Only invalidated when packages.yaml changes; other dotfile changes hit cache.
-# =============================================================================
-COPY home/.chezmoidata/packages.yaml /tmp/packages.yaml
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends $(yq -r '.packages.linux.apt[]' /tmp/packages.yaml) && \
-    rm -f /tmp/packages.yaml && \
-    rm -rf /var/lib/apt/lists/*
 
 # =============================================================================
 # Install `p4`
