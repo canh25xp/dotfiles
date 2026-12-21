@@ -1,7 +1,7 @@
 {
   "$schema": "https://github.com/glzr-io/zebar/raw/v3.0.0/resources/zpack-schema.json",
   "name": "starter-compact",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Local copy of glzr-io.starter with a shorter bar (with-glazewm only).",
   "tags": ["topbar"],
   "repositoryUrl": "",
@@ -12,7 +12,7 @@
       "zOrder": "normal",
       "shownInTaskbar": false,
       "focused": false,
-      "resizable": true,
+      "resizable": false,
       "transparent": true,
       "includeFiles": ["*.html", "*.css"],
       "caching": {
@@ -34,7 +34,7 @@
             "type": "all"
           },
           "dockToEdge": {
-            "enabled": false,
+            "enabled": true,
             "edge": null,
             "windowMargin": "0px"
           }
