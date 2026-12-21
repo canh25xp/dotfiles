@@ -278,9 +278,9 @@ keybindings:
     bindings: ["alt+shift+n"]
 
   # Set the focused window's opacity.
-  - commands: ["set-transparency --opacity 95%"]
+  - commands: ["set-transparency --opacity-delta -0.05"]
     bindings: ["alt+shift+o"]
-  - commands: ["set-transparency --opacity 100%"]
+  - commands: ["set-transparency --opacity-delta +0.05"]
     bindings: ["alt+shift+i"]
 
   # Close focused window.
