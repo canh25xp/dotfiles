@@ -1,4 +1,8 @@
+{{ if .android -}}
+#!/data/data/com.termux/files/usr/bin/bash
+{{ else -}}
 #!/usr/bin/env bash
+{{ end -}}
 
 # config.toml: {{ include "dot_config/mise/config.toml" | sha256sum }}
 # ai.toml: {{ include "dot_config/mise/conf.d/ai.toml" | sha256sum }}

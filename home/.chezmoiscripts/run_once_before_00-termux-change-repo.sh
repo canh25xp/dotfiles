@@ -2,10 +2,5 @@
 
 set -euo pipefail
 
-banner() {
-  echo "================================================================================"
-  echo "[Chezmoi] $*"
-}
-
-banner "termux change repo"
+echo "[Chezmoi] termux change repo"
 echo "deb https://mirror.sjtu.edu.cn/termux/termux-main/ stable main" > "$PREFIX/etc/apt/sources.list"
