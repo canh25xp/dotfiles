@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+# config.toml: {{ include "dot_config/mise/config.toml" | sha256sum }}
+# ai.toml: {{ include "dot_config/mise/conf.d/ai.toml" | sha256sum }}
+# dev.toml: {{ include "dot_config/mise/conf.d/dev.toml" | sha256sum }}
+# lang.toml: {{ include "dot_config/mise/conf.d/lang.toml" | sha256sum }}
+
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$PATH"
+if ! command -v mise >/dev/null 2>&1; then
+  curl -fsSL https://mise.run | MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh
+fi
+
+mise install

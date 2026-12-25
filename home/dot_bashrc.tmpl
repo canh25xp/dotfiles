@@ -88,87 +88,26 @@ if [ -f ~/.bash_aliases ]; then
   . ~/.bash_aliases
 fi
 
-# enable programmable completion features (you don't need to enable
-# this, if it's already enabled in /etc/bash.bashrc and /etc/profile
-# sources /etc/bash.bashrc).
-if ! shopt -oq posix; then
-  if [ -f /usr/share/bash-completion/bash_completion ]; then
-    . /usr/share/bash-completion/bash_completion
-  elif [ -f /etc/bash_completion ]; then
-    . /etc/bash_completion
+# Load bash-completion for interactive shells, including non-login shells.
+if ! shopt -oq posix && [ -f /usr/share/bash-completion/bash_completion ]; then
+  . /usr/share/bash-completion/bash_completion
+fi
+
+# Evaluate setup scripts at shell scope so their declarations persist.
+_bashrc_init() {
+  if command -v "$1" &>/dev/null; then
+    "$@"
   fi
-fi
+}
 
-if [ -f ~/.bash_completion/chezmoi ]; then
-  . ~/.bash_completion/chezmoi
-fi
+eval "$(_bashrc_init mise activate bash)"
+eval "$(_bashrc_init starship init bash)"
+eval "$(_bashrc_init zoxide init bash --cmd j)"
+eval "$(_bashrc_init fzf --bash)"
+eval "$(_bashrc_init atuin init bash --disable-up-arrow)"
+eval "$(_bashrc_init direnv hook bash)"
 
-if [ -f ~/.bash_completion/alacritty ]; then
-  . ~/.bash_completion/alacritty
-fi
+unset -f _bashrc_init
 
-# >>> Lazy Conda Init >>>
-if [ -f "$HOME/.miniconda3/etc/profile.d/conda.sh" ]; then
-  __lazy_conda() {
-    unset -f conda
-    . "$HOME/.miniconda3/etc/profile.d/conda.sh"
-  }
-
-  conda() {
-    __lazy_conda
-    conda "$@"
-  }
-fi
-# <<< Lazy Conda Init <<<
-
-# Skip shell decoration when running in VS Code's integrated terminal
-if [ "${TERM_PROGRAM}" != "vscode" ] && command -v starship &>/dev/null; then
-  eval "$(starship init bash)"
-fi
-
-# zoxide integration
-if command -v zoxide &>/dev/null; then
-  eval "$(zoxide init bash --cmd j)"
-fi
-
-# Set up fzf key bindings and fuzzy completion
-if command -v fzf &>/dev/null; then
-  version=$(fzf --version | awk '{print $1}')
-  # Compare version using sort -V
-  if [[ "$(printf '%s\n' "0.48.0" "$version" | sort -V | head -n1)" == "0.48.0" ]]; then
-    eval "$(fzf --bash)"
-  fi
-fi
-
-if command -v atuin &>/dev/null; then
-  eval "$(atuin init bash --disable-up-arrow)"
-fi
-
-if command -v direnv &>/dev/null; then
-  eval "$(direnv hook bash)"
-fi
-
-# >>> Lazy NVM >>>
-if [ -d "$HOME/.nvm" ]; then
-  export NVM_DIR="$HOME/.nvm"
-
-  __load_nvm() {
-    unset -f nvm node npm npx
-    [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-    [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
-  }
-
-  nvm()  { __load_nvm; nvm "$@"; }
-  node() { __load_nvm; node "$@"; }
-  npm()  { __load_nvm; npm "$@"; }
-  npx()  { __load_nvm; npx "$@"; }
-fi
-# <<< Lazy NVM <<<
-
-if command -v codex &>/dev/null; then
-  eval "$(codex completion bash)"
-fi
-
-if command -v tailscale &>/dev/null; then
-  eval "$(tailscale completion bash)"
-fi
+export NODE_USE_SYSTEM_CA=1
+export UV_SYSTEM_CERTS=1

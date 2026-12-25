@@ -19,47 +19,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     sudo \
     ca-certificates \
     openssh-server \
-    yq \
     chezmoi \
     && sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen \
     && locale-gen \
     && update-locale LANG=en_US.UTF-8
-
-# =============================================================================
-# Pre-install apt packages for Docker layer caching
-# Only invalidated when packages.yaml changes; other dotfile changes hit cache.
-# =============================================================================
-COPY home/.chezmoidata/packages.yaml /tmp/packages.yaml
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends $(yq -r '.packages.linux.apt[]' /tmp/packages.yaml) && \
-    rm -f /tmp/packages.yaml && \
-    rm -rf /var/lib/apt/lists/*
-
-# =============================================================================
-# Install `yazi`
-# =============================================================================
-ARG YAZI_VERSION=26.1.4
-
-RUN curl -fsSL -o /tmp/yazi.deb \
-    "https://github.com/sxyazi/yazi/releases/download/v${YAZI_VERSION}/yazi-x86_64-unknown-linux-gnu.deb" \
-    && dpkg -i /tmp/yazi.deb \
-    && rm /tmp/yazi.deb
-
-# =============================================================================
-# Install `uv`
-# =============================================================================
-ARG UV_VERSION=0.11.21
-
-RUN curl -LsSf https://astral.sh/uv/${UV_VERSION}/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
-
-# =============================================================================
-# Install `p4`
-# =============================================================================
-ARG P4_VERSION=r26.1
-
-RUN curl -fsSL -o /usr/local/bin/p4 \
-    "https://filehost.perforce.com/perforce/${P4_VERSION}/bin.linux26x86_64/p4" \
-    && chmod +x /usr/local/bin/p4
 
 # =============================================================================
 # Minimal target — stops here (no user, no dotfiles)
@@ -94,15 +57,6 @@ ARG DOTFILES_SHA=latest
 RUN echo "dotfiles: ${DOTFILES_SHA}" \
     && chezmoi init canh25xp --depth 1 \
     && chezmoi apply --no-tty --exclude scripts
-
-# =============================================================================
-# Install npm packages
-# =============================================================================
-RUN npm install -g \
-    @openai/codex@latest \
-    @google/gemini-cli@latest \
-    @anthropic-ai/claude-code@latest \
-    opencode-ai@latest
 
 # =============================================================================
 # Bootstrap tools
