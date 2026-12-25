@@ -40,15 +40,6 @@ AppData/Local/nvim:
   refreshPeriod: 0h
 {{ end }}
 
-{{ if .windows }}
-Appdata/Roaming/bat/themes/Catppuccin Mocha.tmTheme:
-{{ else }}
-.config/bat/themes/Catppuccin Mocha.tmTheme:
-{{ end }}
-  type: file
-  url: https://github.com/catppuccin/bat/raw/main/themes/Catppuccin%20Mocha.tmTheme
-  refreshPeriod: 0h
-
 {{ if not .windows }}
 .config/neomutt/catppuccin.neomutt:
   type: file

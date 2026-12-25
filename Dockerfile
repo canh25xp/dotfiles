@@ -63,7 +63,6 @@ RUN echo "dotfiles: ${DOTFILES_SHA}" \
 # =============================================================================
 # Best-effort; failures are non-fatal.
 RUN nvim --headless +MasonEnsureInstall +qa 2>/dev/null || true
-RUN bat cache --build 2>/dev/null || true
 RUN tldr --update 2>/dev/null || true
 RUN ya pkg install 2>/dev/null || true
 
