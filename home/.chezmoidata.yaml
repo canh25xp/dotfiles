@@ -26,6 +26,7 @@ wifiteamIPv4: 192.168.1.125
 workIPv4Lan: 107.98.39.128
 workIPv4Wifi: 107.98.68.201
 netgearIPv4: 107.98.150.183
+coconutIPv4: 107.98.152.211
 
 # Tailscale
 tailnetDNS: "walleye-godzilla.ts.net"
