@@ -13,6 +13,7 @@ gdu = "latest"
 gh = "latest"
 grex = "latest"
 hexyl = "latest"
+httpie = "latest"
 imagemagick = "latest"
 jq = "latest"
 lazygit = "latest"
@@ -28,6 +29,7 @@ zoxide = "latest"
 
 [tool_alias]
 p4 = "http:p4"
+httpie = "pypi:httpie"
 
 [tools.p4]
 version = "26.1"
