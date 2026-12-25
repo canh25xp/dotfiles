@@ -56,7 +56,10 @@ ARG DOTFILES_SHA=latest
 
 RUN echo "dotfiles: ${DOTFILES_SHA}" \
     && chezmoi init canh25xp --depth 1 --branch dev \
-    && chezmoi apply --no-tty --exclude scripts
+    && chezmoi apply --no-tty \
+    && "$HOME/.local/bin/mise" cache clear --yes \
+    && sudo apt-get clean \
+    && sudo rm -rf /var/lib/apt/lists/*
 
 # =============================================================================
 # Bootstrap tools
