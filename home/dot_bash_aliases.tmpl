@@ -127,3 +127,26 @@ proxy_off() {
   unset NO_PROXY no_proxy
   echo "Proxy deactivated"
 }
+
+nlsh() {
+  local prompt="$1"
+  curl -s ${OLLAMA_HOST:-localhost:11434}/api/generate -d "{\"model\": \"westenfelder/NL2SH\", \"prompt\": \"$prompt\", \"stream\": false}" | jq -r '.response'
+}
+
+_translate() {
+  local src_lang="$1" src_code="$2" tgt_lang="$3" tgt_code="$4"
+  shift 4
+  local text="${*:-$(cat)}"
+
+  printf "You are a professional %s (%s) to %s (%s) translator. Your goal is to accurately convey the meaning and nuances of the original %s text while adhering to %s grammar, vocabulary, and cultural sensitivities. Produce only the %s translation, without any additional explanations or commentary. Please translate the following %s text into %s:\n\n\n%s\n" \
+    "$src_lang" "$src_code" "$tgt_lang" "$tgt_code" "$src_lang" "$tgt_lang" "$tgt_lang" "$src_lang" "$tgt_lang" "$text" |
+    ollama run translategemma
+}
+
+envi() {
+  _translate "English" "en" "Vietnamese" "vi" "$@"
+}
+
+vien() {
+  _translate "Vietnamese" "vi" "English" "en" "$@"
+}
