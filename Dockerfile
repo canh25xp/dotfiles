@@ -55,7 +55,7 @@ WORKDIR /home/canh25xp
 ARG DOTFILES_SHA=latest
 
 RUN echo "dotfiles: ${DOTFILES_SHA}" \
-    && chezmoi init canh25xp --depth 1 \
+    && chezmoi init canh25xp --depth 1 --branch dev \
     && chezmoi apply --no-tty --exclude scripts
 
 # =============================================================================
