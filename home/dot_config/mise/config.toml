@@ -1,5 +1,6 @@
 [settings]
 color_theme = "catppuccin"
+experimental = true
 
 [settings.conda]
 channel = "https://prefix.dev/conda-forge"
