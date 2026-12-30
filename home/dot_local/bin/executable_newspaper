@@ -10,7 +10,6 @@ REPOS=(
   "starship/starship"
   "cli/cli"
   "junegunn/fzf"
-  "jesseduffield/lazygit"
   "sxyazi/yazi"
   "sharkdp/bat"
   "eza-community/eza"
@@ -28,44 +27,146 @@ REPOS=(
   "dalance/procs"
 )
 
-# Ensure gh exists
-if ! command -v gh >/dev/null 2>&1; then
-  echo "❌ gh CLI not found. Install from https://cli.github.com/"
-  exit 1
-fi
+usage() {
+  cat <<'HELP'
+Usage: newspaper [OPTIONS] [--] [REPO...]
 
-# Ensure authenticated
-if ! gh auth status >/dev/null 2>&1; then
-  echo "❌ gh is not authenticated. Run: gh auth login"
-  exit 1
-fi
+Show the latest GitHub release for each repository. With no arguments,
+check all configured repositories. Use a unique configured short name
+or specify owner/repo for any GitHub repository.
 
-echo "📦 Latest GitHub Releases"
-echo "========================"
-echo
+  -l, --list     List configured repositories and exit
+  -v, --verbose  Include release titles and URLs (default for one repo)
+  -h, --help     Show this help
 
-for repo in "${REPOS[@]}"; do
-  echo "🔹 $repo"
+Examples:
+  newspaper lazygit
+  newspaper neovim fzf golang/go
+  newspaper -v cli/cli httpie/cli
+HELP
+}
 
-  # gh returns empty if no releases
-  release_json=$(gh release view \
-    --repo "$repo" \
-    --json tagName,name,publishedAt,url 2>/dev/null || true)
+error() { printf 'newspaper: %s\n' "$*" >&2; }
+invalid() { error "$1 (try --help)"; exit 2; }
 
-  if [[ -z "$release_json" ]]; then
-    echo "  No releases found"
-    echo
-    continue
+verbose=false
+list=false
+args=()
+selected=()
+
+parse_args() {
+  while (($#)); do
+    case $1 in
+      -h|--help) usage; exit 0 ;;
+      -l|--list) list=true ;;
+      -v|--verbose) verbose=true ;;
+      --) shift; args+=("$@"); break ;;
+      -*) invalid "unknown option '$1'" ;;
+      *) args+=("$1") ;;
+    esac
+    shift
+  done
+}
+
+select_repo() {
+  local name=$1 repo
+  local -a matches=()
+  if [[ $name == */* ]]; then
+    [[ $name =~ ^[a-zA-Z0-9][a-zA-Z0-9-]*/[a-zA-Z0-9._-]+$ &&
+       ${name#*/} != . && ${name#*/} != .. ]] || invalid "expected owner/repo, got '$name'"
+  else
+    for repo in "${REPOS[@]}"; do
+      local short=${repo#*/}
+      if [[ ${short,,} == "${name,,}" ]]; then
+        matches+=("$repo")
+      fi
+    done
+    case ${#matches[@]} in
+      0) invalid "unknown repository '$name', specify owner/repo" ;;
+      1) name=${matches[0]} ;;
+      *) invalid "ambiguous repository '$name', choose from ${matches[*]}" ;;
+    esac
   fi
 
-  tag=$(jq -r '.tagName' <<<"$release_json")
-  name=$(jq -r '.name // empty' <<<"$release_json")
-  date=$(jq -r '.publishedAt' <<<"$release_json" | cut -dT -f1)
-  url=$(jq -r '.url' <<<"$release_json")
+  for repo in "${selected[@]}"; do
+    [[ ${repo,,} != "${name,,}" ]] || return 0
+  done
+  selected+=("$name")
+}
 
-  [[ -n "$name" ]] && echo "  Name : $name"
-  echo "  Tag  : $tag"
-  echo "  Date : $date"
-  echo "  URL  : $url"
-  echo
+bold='' cyan='' reset=''
+if [[ -t 1 && -z ${NO_COLOR:-} && ${TERM:-} != dumb ]]; then
+  bold=$'\033[1m'
+  cyan=$'\033[36m'
+  reset=$'\033[0m'
+fi
+
+fetch_release() {
+  local result
+  tag='' date='' url='' title=''
+  if result=$(gh release view --repo "$1" --json tagName,publishedAt,url,name \
+    --jq '[.tagName, .publishedAt[:10], .url, (.name // "" | gsub("[[:cntrl:]]"; " "))] | join("\t")' 2>&1); then
+    IFS=$'\t' read -r tag date url title <<< "$result"
+  else
+    case $result in
+      "no releases found"*|"release not found"|"no release found"*) tag='No releases' ;;
+      *) error "$1: $result"; tag='Failed'; status=1 ;;
+    esac
+  fi
+}
+
+print_details() {
+  printf '%s%s%s  %s%s%s\n' "$bold" "$1" "$reset" "$cyan" "$tag" "$reset"
+  if [[ -n $title && $title != "$tag" ]]; then
+    printf '  Title     %s\n' "$title"
+  fi
+  if [[ -n $url ]]; then
+    printf '  Released  %s\n  URL       %s\n' "$date" "$url"
+  fi
+}
+
+print_table() {
+  local i
+  printf '%s%-*s  %-*s  %s%s\n' "$bold" "$repo_width" REPOSITORY "$tag_width" VERSION PUBLISHED "$reset"
+  for i in "${!selected[@]}"; do
+    printf '%-*s  %s%-*s%s  %s\n' "$repo_width" "${selected[i]}" \
+      "$cyan" "$tag_width" "${tags[i]}" "$reset" "${dates[i]:--}"
+  done
+}
+
+parse_args "$@"
+if $list; then
+  printf '%s\n' "${REPOS[@]}"
+  exit 0
+fi
+if ((${#args[@]} == 0)); then
+  args=("${REPOS[@]}")
+fi
+for arg in "${args[@]}"; do
+  select_repo "$arg"
 done
+if ((${#selected[@]} == 1)); then
+  verbose=true
+fi
+
+command -v gh >/dev/null || { error 'Install GitHub CLI from https://cli.github.com/'; exit 1; }
+
+status=0
+repo_width=10
+tag_width=7
+tags=()
+dates=()
+for repo in "${selected[@]}"; do
+  fetch_release "$repo"
+  if $verbose; then
+    if [[ $repo != "${selected[0]}" ]]; then printf '\n'; fi
+    print_details "$repo"
+  else
+    tags+=("$tag")
+    dates+=("$date")
+    if ((${#repo} > repo_width)); then repo_width=${#repo}; fi
+    if ((${#tag} > tag_width)); then tag_width=${#tag}; fi
+  fi
+done
+if ! $verbose; then print_table; fi
+exit "$status"
