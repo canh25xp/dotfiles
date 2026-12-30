@@ -1,118 +1,142 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Repositories you care about
-REPOS=(
-  "neovim/neovim"
-  "jesseduffield/lazygit"
-  "twpayne/chezmoi"
-  "tmux/tmux"
-  "starship/starship"
-  "cli/cli"
-  "junegunn/fzf"
-  "sxyazi/yazi"
-  "sharkdp/bat"
-  "eza-community/eza"
-  "ajeetdsouza/zoxide"
-  "MilesCranmer/rip2"
-  "BurntSushi/ripgrep"
-  "sharkdp/fd"
-  "chmln/sd"
-  "ClementTsang/bottom"
-  "httpie/cli"
-  "dandavison/delta"
-  "bootandy/dust"
-  "dundee/gdu"
-  "muesli/duf"
-  "dalance/procs"
+REPOS=()
+group_names=()
+repo_groups=()
 
-  # Development tools (mise)
-  "direnv/direnv"
-  "fastfetch-cli/fastfetch"
-  "FFmpeg/FFmpeg"
-  "pemistahl/grex"
-  "sharkdp/hexyl"
-  "ImageMagick/ImageMagick"
-  "jqlang/jq"
-  "tealdeer-rs/tealdeer"
-  "tree-sitter/tree-sitter"
-  "astral-sh/uv"
+group() {
+  local name=$1 repo
+  shift
+  group_names+=("$name")
+  for repo in "$@"; do
+    REPOS+=("$repo")
+    repo_groups+=("$name")
+  done
+}
 
-  # AI tools
-  "anthropics/claude-code"
-  "cline/cline"
-  "openai/codex"
-  "google-gemini/gemini-cli"
-  "anomalyco/opencode"
+group ai \
+  anthropics/claude-code \
+  cline/cline \
+  openai/codex \
+  google-gemini/gemini-cli \
+  anomalyco/opencode
 
-  # Command-line tools and runtimes
-  "ip7z/7zip"
-  "scop/bash-completion"
-  "curl/curl"
-  "eradman/entr"
-  "file/file"
-  "git/git"
-  "git-lfs/git-lfs"
-  "charmbracelet/glow"
-  "golang/go"
-  "gopasspw/gopass"
-  "rejetto/hfs"
-  "htop-dev/htop"
-  "iproute2/iproute2"
-  "busyloop/lolcat"
-  "luarocks/luarocks"
-  "neomutt/neomutt"
-  "nodejs/node"
-  "npm/cli"
-  "openssh/openssh-portable"
-  "p7zip-project/p7zip"
-  "zx2c4/password-store"
-  "pypa/pip"
-  "podman-container-tools/podman"
-  "python/cpython"
-  "RsyncProject/rsync"
-  "rust-lang/rustup"
-  "sqlite/sqlite"
-  "squid-cache/squid"
-  "tailscale/tailscale"
-  "tamasfe/taplo"
-  "termux/termux-api-package"
-  "andreafrancia/trash-cli"
-  "yt-dlp/yt-dlp"
+group git \
+  git/git \
+  git-lfs/git-lfs \
+  jesseduffield/lazygit \
+  cli/cli \
+  dandavison/delta
 
-  # Linux desktop
-  "alsa-project/alsa-utils"
-  "bluez/bluez"
-  "Hummer12007/brightnessctl"
-  "fcitx/fcitx5"
-  "fcitx/fcitx5-unikey"
-  "derf/feh"
-  "i3/i3"
-  "i3/i3lock"
-  "meskarune/i3lock-fancy"
-  "kovidgoyal/kitty"
-  "NetworkManager/NetworkManager"
-  "nsxiv/nsxiv"
-  "PipeWire/pipewire"
-  "altdesktop/playerctl"
-  "davatorium/rofi"
-  "PipeWire/wireplumber"
-  "astrand/xclip"
-  "kfish/xsel"
-  "pwmt/zathura"
+group dev \
+  neovim/neovim \
+  microsoft/vscode \
+  direnv/direnv \
+  eradman/entr \
+  tree-sitter/tree-sitter \
+  tamasfe/taplo \
+  podman-container-tools/podman \
+  sqlite/sqlite \
+  Kitware/CMake
 
-  # Windows package list
-  "Kitware/CMake"
-  "git-for-windows/git"
-  "glzr-io/glazewm"
-  "jftuga/less-Windows"
-  "gokcehan/lf"
-  "microsoft/openjdk"
-  "microsoft/terminal"
-  "microsoft/vscode"
-  "videolan/vlc"
-  "brechtsanders/winlibs_mingw"
-)
+group languages \
+  golang/go \
+  luarocks/luarocks \
+  nodejs/node \
+  npm/cli \
+  python/cpython \
+  pypa/pip \
+  astral-sh/uv \
+  rust-lang/rustup
+
+group shell \
+  twpayne/chezmoi \
+  tmux/tmux \
+  starship/starship \
+  scop/bash-completion \
+  tealdeer-rs/tealdeer \
+  charmbracelet/glow \
+  busyloop/lolcat \
+  termux/termux-api-package
+
+group files \
+  sxyazi/yazi \
+  gokcehan/lf \
+  eza-community/eza \
+  ajeetdsouza/zoxide \
+  MilesCranmer/rip2 \
+  andreafrancia/trash-cli \
+  file/file \
+  ip7z/7zip \
+  p7zip-project/p7zip \
+  RsyncProject/rsync
+
+group text \
+  junegunn/fzf \
+  sharkdp/bat \
+  BurntSushi/ripgrep \
+  sharkdp/fd \
+  chmln/sd \
+  pemistahl/grex \
+  sharkdp/hexyl \
+  jqlang/jq
+
+group system \
+  ClementTsang/bottom \
+  bootandy/dust \
+  dundee/gdu \
+  muesli/duf \
+  dalance/procs \
+  fastfetch-cli/fastfetch \
+  htop-dev/htop \
+  gopasspw/gopass \
+  zx2c4/password-store
+
+group network \
+  httpie/cli \
+  curl/curl \
+  rejetto/hfs \
+  iproute2/iproute2 \
+  neomutt/neomutt \
+  openssh/openssh-portable \
+  squid-cache/squid \
+  tailscale/tailscale
+
+group media \
+  FFmpeg/FFmpeg \
+  ImageMagick/ImageMagick \
+  yt-dlp/yt-dlp \
+  videolan/vlc
+
+group desktop \
+  alsa-project/alsa-utils \
+  bluez/bluez \
+  Hummer12007/brightnessctl \
+  fcitx/fcitx5 \
+  fcitx/fcitx5-unikey \
+  derf/feh \
+  i3/i3 \
+  i3/i3lock \
+  meskarune/i3lock-fancy \
+  kovidgoyal/kitty \
+  NetworkManager/NetworkManager \
+  nsxiv/nsxiv \
+  PipeWire/pipewire \
+  altdesktop/playerctl \
+  davatorium/rofi \
+  PipeWire/wireplumber \
+  astrand/xclip \
+  kfish/xsel \
+  pwmt/zathura
+
+group windows \
+  git-for-windows/git \
+  glzr-io/glazewm \
+  jftuga/less-Windows \
+  microsoft/openjdk \
+  microsoft/terminal \
+  brechtsanders/winlibs_mingw
 
 usage() {
   cat <<'HELP'
@@ -123,13 +147,17 @@ check all configured repositories. Use a unique configured short name
 or specify owner/repo for any GitHub repository.
 Results are cached per repository for 24 hours.
 
-  -f, --force    Fetch fresh results and update the selected repositories' cache
-  -l, --list     List configured repositories and exit
-  -v, --verbose  Include release titles and URLs (default for one repo)
-  -h, --help     Show this help
+  -g, --group NAME  Include a group (repeatable, combines with REPO arguments)
+      --groups      List available groups and exit
+  -f, --force       Fetch fresh results and update the selected repositories' cache
+  -l, --list        List selected repositories and exit
+  -v, --verbose     Include release titles and URLs (default for one repo)
+  -h, --help        Show this help
 
 Examples:
   newspaper lazygit
+  newspaper -g ai -g git neovim
+  newspaper --list --group dev
   newspaper --force lazygit
   newspaper neovim fzf golang/go
   newspaper -v cli/cli httpie/cli
@@ -145,10 +173,30 @@ list=false
 args=()
 selected=()
 
+select_group() {
+  local name=${1,,} i
+  local before=${#args[@]}
+  for i in "${!REPOS[@]}"; do
+    if [[ ${repo_groups[i]} == "$name" ]]; then
+      args+=("${REPOS[i]}")
+    fi
+  done
+  if ((${#args[@]} == before)); then
+    invalid "unknown group '$1' (see --groups)"
+  fi
+}
+
 parse_args() {
   while (($#)); do
     case $1 in
       -h|--help) usage; exit 0 ;;
+      --groups) printf '%s\n' "${group_names[@]}"; exit 0 ;;
+      -g|--group)
+        (($# >= 2)) || invalid "$1 requires a group name"
+        select_group "$2"
+        shift
+        ;;
+      --group=*) select_group "${1#*=}" ;;
       -f|--force) force=true ;;
       -l|--list) list=true ;;
       -v|--verbose) verbose=true ;;
@@ -273,16 +321,16 @@ print_table() {
 }
 
 parse_args "$@"
-if $list; then
-  printf '%s\n' "${REPOS[@]}"
-  exit 0
-fi
 if ((${#args[@]} == 0)); then
   args=("${REPOS[@]}")
 fi
 for arg in "${args[@]}"; do
   select_repo "$arg"
 done
+if $list; then
+  printf '%s\n' "${selected[@]}"
+  exit 0
+fi
 if ((${#selected[@]} == 1)); then
   verbose=true
 fi
