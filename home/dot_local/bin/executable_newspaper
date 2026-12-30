@@ -217,13 +217,28 @@ write_cache() {
   return 1
 }
 
+progress=''
+clear_progress() {
+  if [[ -n $progress ]]; then
+    printf '\r%*s\r' "${#progress}" '' >&2
+    progress=''
+  fi
+}
+trap clear_progress EXIT
+
 fetch_release() {
-  local result key=${1,,}
+  local result key=${1,,} rc=0
   local cache_file="$cache_dir/${key/\//@}"
   if read_cache "$cache_file"; then return 0; fi
   tag='' date='' url='' title=''
-  if result=$(gh release view --repo "$1" --json tagName,publishedAt,url,name \
-    --jq '[.tagName, .publishedAt[:10], .url, (.name // "" | gsub("[[:cntrl:]]"; " "))] | join("\t")' 2>&1); then
+  if [[ -t 2 ]]; then
+    progress="[$2/${#selected[@]}] Fetching $1..."
+    printf '%s' "$progress" >&2
+  fi
+  result=$(gh release view --repo "$1" --json tagName,publishedAt,url,name \
+    --jq '[.tagName, .publishedAt[:10], .url, (.name // "" | gsub("[[:cntrl:]]"; " "))] | join("\t")' 2>&1) || rc=$?
+  clear_progress
+  if ((rc == 0)); then
     IFS=$'\t' read -r tag date url title <<< "$result"
   else
     case $result in
@@ -275,10 +290,11 @@ repo_width=10
 tag_width=7
 tags=()
 dates=()
-for repo in "${selected[@]}"; do
-  fetch_release "$repo"
+for i in "${!selected[@]}"; do
+  repo=${selected[i]}
+  fetch_release "$repo" "$((i + 1))"
   if $verbose; then
-    if [[ $repo != "${selected[0]}" ]]; then printf '\n'; fi
+    if ((i > 0)); then printf '\n'; fi
     print_details "$repo"
   else
     tags+=("$tag")
