@@ -123,12 +123,14 @@ check all configured repositories. Use a unique configured short name
 or specify owner/repo for any GitHub repository.
 Results are cached per repository for 24 hours.
 
+  -f, --force    Fetch fresh results and update the selected repositories' cache
   -l, --list     List configured repositories and exit
   -v, --verbose  Include release titles and URLs (default for one repo)
   -h, --help     Show this help
 
 Examples:
   newspaper lazygit
+  newspaper --force lazygit
   newspaper neovim fzf golang/go
   newspaper -v cli/cli httpie/cli
 HELP
@@ -138,6 +140,7 @@ error() { printf 'newspaper: %s\n' "$*" >&2; }
 invalid() { error "$1 (try --help)"; exit 2; }
 
 verbose=false
+force=false
 list=false
 args=()
 selected=()
@@ -146,6 +149,7 @@ parse_args() {
   while (($#)); do
     case $1 in
       -h|--help) usage; exit 0 ;;
+      -f|--force) force=true ;;
       -l|--list) list=true ;;
       -v|--verbose) verbose=true ;;
       --) shift; args+=("$@"); break ;;
@@ -229,7 +233,7 @@ trap clear_progress EXIT
 fetch_release() {
   local result key=${1,,} rc=0
   local cache_file="$cache_dir/${key/\//@}"
-  if read_cache "$cache_file"; then return 0; fi
+  if ! $force && read_cache "$cache_file"; then return 0; fi
   tag='' date='' url='' title=''
   if [[ -t 2 ]]; then
     progress="[$2/${#selected[@]}] Fetching $1..."
