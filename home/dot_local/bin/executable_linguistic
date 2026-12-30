@@ -1,31 +1,167 @@
 #!/usr/bin/env bash
 
-# organizing projects by language
-# Language is determine using `github-linguist`.
-# Install with `apt install ruby-github-linguist`
+set -euo pipefail
 
-SRC="$HOME/projects"
-DEST="$HOME/lang"
+src="$HOME/projects"
+dest="$HOME/lang"
+fallback=misc
+dry_run=false
+git_only=false
+verbose=false
+quiet=false
+created=0 unchanged=0 skipped=0 failed=0
 
-mkdir -p "$DEST"
+usage() {
+  cat <<'HELP'
+Usage: linguistic [OPTIONS] [--] [PROJECT...]
 
-for dir in "$SRC"/*; do
-  [ -d "$dir" ] || continue
+Link visible project directories by primary language. Optionally select
+individual projects by name within the source directory.
 
-  name=$(basename "$dir")
+  -s, --source DIR     Project directory (default: ~/projects)
+  -d, --dest DIR       Language directory (default: ~/lang)
+      --fallback NAME  Category for unclassified projects (default: misc)
+      --git-only       Skip directories without a .git entry
+  -n, --dry-run        Preview without creating directories or links
+  -v, --verbose        Show classification and skipped entries
+  -q, --quiet          Show errors only
+  -h, --help           Show this help
 
-  # Get main language (last column of first line)
-  lang=$(github-linguist "$dir" 2>/dev/null |
-    head -n 1 |
-    awk '{print $NF}')
+Examples:
+  linguistic --dry-run --verbose
+  linguistic -s ~/work -d ~/languages --git-only
+  linguistic dotfiles my-api
+HELP
+}
 
-  if [ -z "$lang" ]; then
-    lang="misc"
+error() { printf 'linguistic: %s\n' "$*" >&2; }
+die() { error "$1"; exit 1; }
+invalid() { error "$1 (try --help)"; exit 2; }
+log() { if ! $quiet; then printf '%s\n' "$*"; fi; }
+debug() { if $verbose; then log "$@"; fi; }
+
+valid_name() {
+  [[ -n $1 && $1 != . && $1 != .. && $1 != */* && $1 != *[[:cntrl:]]* ]]
+}
+
+# Linguist prints percentage, byte count, then the full language name.
+detect_language() {
+  local output line
+  local pattern='^[[:space:]]*[0-9.]+%[[:space:]]+[0-9]+[[:space:]]+([Bb]ytes?[[:space:]]+)?(.+)$'
+  output=$(github-linguist "$1") || return 1
+  line=${output%%$'\n'*}
+  if [[ -z $output ]]; then
+    printf '%s' "$fallback"
+  elif [[ $line =~ $pattern ]]; then
+    printf '%s' "${BASH_REMATCH[2]}"
+  else
+    return 1
+  fi
+}
+
+organize() {
+  local dir=$1 name=${1##*/} lang category link
+
+  if [[ -L $dir ]] || { $git_only && [[ ! -e $dir/.git ]]; }; then
+    debug "Skipping $name"
+    ((skipped += 1))
+    return 0
   fi
 
-  target="$DEST/$lang"
-  mkdir -p "$target"
+  if [[ ! -r $dir || ! -x $dir ]]; then
+    error "Cannot access $dir"
+    return 1
+  elif [[ ! -e $dir/.git ]]; then
+    lang=$fallback
+  elif ! lang=$(detect_language "$dir"); then
+    error "Language detection failed for $name"
+    return 1
+  fi
+  if ! valid_name "$lang"; then
+    error "Unsafe language name for $name"
+    return 1
+  fi
+  debug "$name → $lang"
+  category="$dest/$lang"
+  link="$category/$name"
+  if [[ -L $category || ( -e $category && ! -d $category ) ]]; then
+    error "Unsafe category directory: $category"
+    return 1
+  fi
+  if [[ -L $link && $link -ef $dir ]]; then
+    debug "Unchanged: $link"
+    ((unchanged += 1))
+    return 0
+  elif [[ -L $link || -e $link ]]; then
+    error "Refusing to replace $link"
+    return 1
+  fi
 
-  echo "Symlink $name → $lang"
-  ln -s "$dir" "$target/$name"
-done
+  if $dry_run; then
+    log "Would link $link → $dir"
+  else
+    mkdir -p -- "$category" || return 1
+    ln -sT -- "$dir" "$link" || return 1
+    log "Linked $link → $dir"
+  fi
+  ((created += 1))
+}
+
+main() {
+  local project dir label=Created
+  local -a projects=()
+  while (($#)); do
+    case "$1" in
+      -h|--help) usage; return 0 ;;
+      -n|--dry-run) dry_run=true ;;
+      -v|--verbose) verbose=true ;;
+      -q|--quiet) quiet=true ;;
+      --git-only) git_only=true ;;
+      -s|--source|-d|--dest|--fallback)
+        [[ -n ${2:-} && $2 != -* ]] || invalid "Expected a value for $1"
+        case "$1" in
+          -s|--source) src=$2 ;;
+          -d|--dest) dest=$2 ;;
+          --fallback) fallback=$2 ;;
+        esac
+        shift ;;
+      --) shift; projects+=("$@"); break ;;
+      -*) invalid "Unknown option: $1" ;;
+      *) projects+=("$1") ;;
+    esac
+    shift
+  done
+
+  valid_name "$fallback" || invalid "Invalid fallback category"
+  for project in "${projects[@]}"; do
+    valid_name "$project" || invalid "Invalid project name: $project"
+  done
+  [[ -d $src && -r $src && -x $src ]] || die "Cannot access source: $src"
+  [[ ! -L $dest && ( ! -e $dest || -d $dest ) ]] || die "Invalid destination: $dest"
+  IFS= read -r -d '' src < <(realpath -ez -- "$src") || die "Cannot resolve source"
+  IFS= read -r -d '' dest < <(realpath -mz -- "$dest") || die "Cannot resolve destination"
+  if [[ $src == / || $dest == / || $src/ == "$dest/"* || $dest/ == "$src/"* ]]; then
+    invalid "Source and destination must not overlap"
+  fi
+  command -v github-linguist >/dev/null || die "Missing github-linguist (apt install ruby-github-linguist)"
+
+  if ((${#projects[@]} == 0)); then
+    for dir in "$src"/*; do
+      if [[ -d $dir ]]; then projects+=("${dir##*/}"); fi
+    done
+  fi
+  for project in "${projects[@]}"; do
+    dir="$src/$project"
+    if [[ ! -d $dir ]]; then
+      error "Project directory missing: $dir"
+      ((failed += 1))
+    elif ! organize "$dir"; then
+      ((failed += 1))
+    fi
+  done
+  if $dry_run; then label=Planned; fi
+  log "$label: $created, unchanged: $unchanged, skipped: $skipped, failed: $failed"
+  ((failed == 0))
+}
+
+main "$@"
