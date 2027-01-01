@@ -7,9 +7,9 @@ git:
   autoRefresh: true
   autoFetch: true
   parseEmoji: true
+{{- if lookPath "delta" }}
   diffRenderers:
     - colorArg: always
-{{- if lookPath "delta" }}
       command: delta --dark --paging=never
 {{- end }}
 
